@@ -1,0 +1,118 @@
+{
+  "empresa": {
+    "nombre": "GRAS Doña Alcira",
+    "slogan": "Césped natural americano, listo para instalar",
+    "ciudad": "Trujillo, Perú",
+    "horario": "Lunes a viernes · 7:00 AM a 6:00 PM",
+    "email": "pedidos@grasdoñaalcira.com",
+    "direccion": "Trujillo, Perú",
+    "descripcion": "Venta de gras natural americano en plancha y esquejes, con servicios de sembrado y transporte."
+  },
+  "whatsapp": {
+    "numero": "51918179665",
+    "mostrar": "+51 918 179 665",
+    "numeroOriginal": "946309886"
+  },
+  "productos": [
+    {
+      "id": "plancha",
+      "disponible": true,
+      "nombre": "Gras natural americano",
+      "presentacion": "Planchas de gras natural",
+      "categoria": "Gras natural",
+      "precio": 8,
+      "unidad": "m²",
+      "imagen": "images/products/gras-americano-plancha.webp",
+      "descripcion": "Gras natural americano cultivado y listo para colocar en jardines, viviendas, parques y áreas verdes.",
+      "caracteristicas": [
+        "100% natural",
+        "Presentación en planchas",
+        "Venta por metro cuadrado",
+        "Ideal para renovar áreas verdes",
+        "Requiere riego y mantenimiento"
+      ]
+    },
+    {
+      "id": "esqueje",
+      "disponible": true,
+      "nombre": "Semilla de gras natural en esqueje",
+      "presentacion": "Saco",
+      "categoria": "Semillas y esquejes",
+      "precio": 15,
+      "unidad": "saco",
+      "rendimiento": 20,
+      "imagen": "images/products/esqueje-gras-natural.webp",
+      "descripcion": "Esquejes de gras natural comercializados por sacos, ideales para quienes desean sembrar y desarrollar sus propias áreas verdes.",
+      "caracteristicas": [
+        "Venta por saco",
+        "Rendimiento aproximado de 20 m²",
+        "Alternativa económica para implementar áreas verdes",
+        "Requiere tiempo de crecimiento, riego y cuidados",
+        "Material vegetal vivo para propagación (no semilla en grano)"
+      ]
+    }
+  ],
+  "servicios": [
+    {
+      "id": "sembrado",
+      "disponible": true,
+      "nombre": "Sembrado de gras natural en esqueje",
+      "precioReferencial": 3,
+      "desde": true,
+      "unidad": "m²",
+      "incluye": "Semilla de gras natural en esqueje",
+      "imagen": "images/services/sembrado-esqueje.webp",
+      "descripcion": "Servicio de sembrado de gras natural mediante esquejes para jardines, terrenos y diferentes tipos de áreas verdes.",
+      "nota": "El precio final depende de la cantidad de metros cuadrados y del lugar donde se realizará el sembrado."
+    },
+    {
+      "id": "transporte",
+      "disponible": true,
+      "nombre": "Transporte de gras natural",
+      "precioTexto": "Precio según cantidad y destino",
+      "imagen": "images/services/transporte-gras.webp",
+      "descripcion": "Ofrecemos el traslado de gras natural hasta la ubicación solicitada por el cliente.",
+      "factores": [
+        "Cantidad de metros cuadrados solicitados",
+        "Cantidad de sacos, cuando corresponda",
+        "Ubicación de entrega",
+        "Distancia del destino"
+      ],
+      "nota": "El costo del transporte será confirmado mediante WhatsApp según la cantidad y ubicación de entrega."
+    }
+  ],
+  "informacion": {
+    "proyectos": [
+      {
+        "titulo": "Viviendas",
+        "texto": "Jardines y patios con gras americano renovado.",
+        "imagen": "images/projects/proyecto-vivienda.webp"
+      },
+      {
+        "titulo": "Parques",
+        "texto": "Áreas verdes públicas de alto tránsito.",
+        "imagen": "images/projects/proyecto-parque.webp"
+      },
+      {
+        "titulo": "Campos deportivos",
+        "texto": "Césped natural resistente para el juego.",
+        "imagen": "images/projects/proyecto-deportivo.webp"
+      }
+    ],
+    "cuidados": [
+      {
+        "titulo": "Riego",
+        "texto": "Mantén el riego constante las primeras semanas para que la raíz se establezca.",
+        "imagen": "images/care/riego-cesped.webp"
+      },
+      {
+        "titulo": "Mantenimiento",
+        "texto": "Corte periódico, luz solar directa y cuidados según la temporada.",
+        "imagen": "images/care/mantenimiento-cesped.webp"
+      }
+    ]
+  },
+  "admin": {
+    "clave": "alcira2026"
+  }
+}

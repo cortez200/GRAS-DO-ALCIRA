@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GRAS Doña Alcira | Gras Natural Americano por m²</title>
+  <meta name="description" content="GRAS Doña Alcira - Venta de gras natural americano en plancha (S/ 8.00 por m²) y esquejes por saco. Servicios de sembrado y transporte. Cotiza por WhatsApp.">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="header" id="header">
+    <div class="contenedor header__inner">
+      <a href="#inicio" class="marca">
+        <img src="logo.svg" alt="GRAS Doña Alcira" class="marca__logo">
+        <span class="marca__texto">
+          <strong>GRAS</strong>
+          <small>Doña Alcira</small>
+        </span>
+      </a>
+
+      <nav class="nav" id="nav">
+        <a href="#inicio">Inicio</a>
+        <a href="#productos">Productos</a>
+        <a href="#servicios">Servicios</a>
+        <a href="#presupuesto">Presupuesto</a>
+        <a href="#proyectos">Proyectos</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+
+      <div class="header__acciones">
+        <a class="btn-wa header__wa" id="headerWa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+        <button class="btn-menu" id="btnMenu" aria-label="Menú">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="inicio">
+      <div class="hero__fondo">
+        <img src="images/hero/hero-cesped-natural.webp" alt="Área verde con gras natural americano instalado en jardín" id="heroImg">
+        <div class="hero__velo"></div>
+      </div>
+      <div class="contenedor hero__contenido">
+        <span class="etiqueta">Gras natural americano · Cultivado en el Perú</span>
+        <h1>Gras natural vivo,<br>listo para instalar</h1>
+        <p>
+          Planchas de <strong>gras natural americano</strong> y esquejes por saco para jardines,
+          viviendas, parques, condominios y campos deportivos. Vendido por metro cuadrado,
+          con sembrado y transporte incluidos como servicios.
+        </p>
+        <div class="hero__botones">
+          <a href="#productos" class="btn btn--primario">Ver productos</a>
+          <a href="#presupuesto" class="btn btn--claro">Calcular presupuesto</a>
+        </div>
+        <ul class="hero__stats">
+          <li><strong id="statPrecio">S/ 8.00</strong><span>por m² en plancha</span></li>
+          <li><strong id="statSaco">20 m²</strong><span>rendimiento por saco</span></li>
+          <li><strong>100%</strong><span>natural, no artificial</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ BENEFICIOS ============ -->
+    <section class="tira">
+      <div class="contenedor tira__grid">
+        <div class="tira__item"><p><strong>100% natural</strong>Césped vivo cultivado, no gras artificial</p></div>
+        <div class="tira__item"><p><strong>Precio por m²</strong>Valores claros y cotización al instante</p></div>
+        <div class="tira__item"><p><strong>Transporte</strong>Llevamos el pedido a tu ubicación</p></div>
+        <div class="tira__item"><p><strong>WhatsApp</strong>Cotización directa con nosotros</p></div>
+      </div>
+    </section>
+
+    <!-- ============ PRODUCTOS ============ -->
+    <section class="seccion" id="productos">
+      <div class="contenedor">
+        <header class="seccion__cabecera">
+          <span class="etiqueta">Catálogo</span>
+          <h2>Productos</h2>
+          <p>Dos formas de llevar gras natural a tu terreno: plancha lista para colocar o esquejes para sembrar.</p>
+        </header>
+        <div id="listaProductos"></div>
+      </div>
+    </section>
+
+    <!-- ============ SERVICIOS ============ -->
+    <section class="seccion seccion--oscura" id="servicios">
+      <div class="contenedor">
+        <header class="seccion__cabecera seccion__cabecera--clara">
+          <span class="etiqueta etiqueta--clara">Servicios</span>
+          <h2>Sembrado y transporte</h2>
+          <p>Nos encargamos de llevar el gras natural hasta tu terreno y sembrarlo donde lo necesites.</p>
+        </header>
+        <div class="servicios" id="listaServicios"></div>
+      </div>
+    </section>
+
+    <!-- ============ COTIZADOR ============ -->
+    <section class="seccion" id="presupuesto">
+      <div class="contenedor">
+        <header class="seccion__cabecera">
+          <span class="etiqueta">Cotizador inteligente</span>
+          <h2>Calcula tu presupuesto</h2>
+          <p>Elige el producto o servicio, ingresa tus datos y envía la cotización directo a WhatsApp.</p>
+        </header>
+
+        <div class="cotizador">
+          <div class="cotizador__tabs" id="cotTabs" role="tablist">
+            <button class="cot-tab activo" data-tab="plancha" role="tab">Gras americano</button>
+            <button class="cot-tab" data-tab="esqueje" role="tab">Esqueje por saco</button>
+            <button class="cot-tab" data-tab="sembrado" role="tab">Sembrado</button>
+            <button class="cot-tab" data-tab="transporte" role="tab">Transporte</button>
+          </div>
+
+          <div class="cotizador__cuerpo">
+            <!-- PLANCHA -->
+            <div class="cot-panel activo" data-panel="plancha">
+              <div class="cot-campos">
+                <label class="campo">
+                  <span>Metros cuadrados (m²)</span>
+                  <input type="number" id="planchaM2" min="1" step="1" value="100">
+                </label>
+                <div class="campo campo--doble">
+                  <label>
+                    <span>o calcula con largo × ancho (m)</span>
+                    <span class="doble">
+                      <input type="number" id="planchaLargo" min="0.1" step="0.1" placeholder="Largo">
+                      <input type="number" id="planchaAncho" min="0.1" step="0.1" placeholder="Ancho">
+                    </span>
+                  </label>
+                  <button class="btn-mini" id="planchaCalcular" type="button">Calcular m²</button>
+                </div>
+                <label class="campo">
+                  <span>Distrito / ubicación de entrega</span>
+                  <input type="text" id="planchaUbicacion" placeholder="Ej: Trujillo">
+                </label>
+                <label class="check">
+                  <input type="checkbox" id="planchaTransporte" checked>
+                  <span>Necesito transporte (costo confirmado por WhatsApp)</span>
+                </label>
+              </div>
+              <div class="cot-resultado">
+                <div class="cot-resultado__fila"><span>Precio unitario</span><strong id="planchaUnit">S/ 8.00 / m²</strong></div>
+                <div class="cot-resultado__fila"><span>Cantidad</span><strong id="planchaCant">100 m²</strong></div>
+                <div class="cot-resultado__fila cot-resultado__fila--total"><span>Subtotal</span><strong id="planchaTotal">S/ 800.00</strong></div>
+                <button class="btn btn--primario btn--full" id="planchaEnviar" type="button">Cotizar por WhatsApp</button>
+                <p class="cot-nota">Total = metros cuadrados × precio por m². Ejemplo: 300 m² × S/ 8.00 = S/ 2,400.00</p>
+              </div>
+            </div>
+
+            <!-- ESQUEJE -->
+            <div class="cot-panel" data-panel="esqueje">
+              <div class="cot-campos">
+                <label class="campo">
+                  <span>Metros cuadrados a cubrir</span>
+                  <input type="number" id="esquejeM2" min="1" step="1" value="100">
+                </label>
+                <label class="campo">
+                  <span>o cantidad de sacos directamente</span>
+                  <input type="number" id="esquejeSacos" min="1" step="1" placeholder="Ej: 5">
+                </label>
+                <label class="campo">
+                  <span>Distrito / ubicación de entrega</span>
+                  <input type="text" id="esquejeUbicacion" placeholder="Ej: Trujillo">
+                </label>
+                <label class="check">
+                  <input type="checkbox" id="esquejeTransporte">
+                  <span>Necesito transporte (costo confirmado por WhatsApp)</span>
+                </label>
+              </div>
+              <div class="cot-resultado">
+                <div class="cot-resultado__fila"><span>Precio unitario</span><strong id="esquejeUnit">S/ 15.00 / saco</strong></div>
+                <div class="cot-resultado__fila"><span>Sacos necesarios</span><strong id="esquejeCant">5 sacos</strong></div>
+                <div class="cot-resultado__fila"><span>Cobertura aprox.</span><strong id="esquejeCob">100 m²</strong></div>
+                <div class="cot-resultado__fila cot-resultado__fila--total"><span>Subtotal</span><strong id="esquejeTotal">S/ 75.00</strong></div>
+                <button class="btn btn--primario btn--full" id="esquejeEnviar" type="button">Cotizar por WhatsApp</button>
+                <p class="cot-nota">Sacos = redondear hacia arriba (m² ÷ 20). Rendimiento aproximado de 20 m² por saco. Ejemplo: 100 m² = 5 sacos × S/ 15.00 = S/ 75.00</p>
+              </div>
+            </div>
+
+            <!-- SEMBRADO -->
+            <div class="cot-panel" data-panel="sembrado">
+              <div class="cot-campos">
+                <label class="campo">
+                  <span>Metros cuadrados a sembrar (m²)</span>
+                  <input type="number" id="sembradoM2" min="1" step="1" value="100">
+                </label>
+                <label class="campo">
+                  <span>Distrito o ubicación</span>
+                  <input type="text" id="sembradoDistrito" placeholder="Ej: Trujillo, La Esperanza">
+                </label>
+                <label class="campo">
+                  <span>Comentarios adicionales</span>
+                  <textarea id="sembradoComentarios" rows="3" placeholder="Tipo de terreno, plazos, referencias..."></textarea>
+                </label>
+              </div>
+              <div class="cot-resultado">
+                <div class="cot-resultado__fila"><span>Precio referencial</span><strong id="sembradoUnit">Desde S/ 3.00 / m²</strong></div>
+                <div class="cot-resultado__fila"><span>Incluye</span><strong>Semilla en esqueje</strong></div>
+                <div class="cot-resultado__fila cot-resultado__fila--total"><span>Total estimado</span><strong id="sembradoTotal">S/ 300.00</strong></div>
+                <button class="btn btn--primario btn--full" id="sembradoEnviar" type="button">Cotizar servicio</button>
+                <p class="cot-nota">Precio referencial: total = m² × S/ 3.00 (ej. 100 m² × S/ 3.00 = S/ 300.00). Incluye la semilla en esqueje; el monto final queda sujeto a confirmación según cantidad y lugar.</p>
+              </div>
+            </div>
+
+            <!-- TRANSPORTE -->
+            <div class="cot-panel" data-panel="transporte">
+              <div class="cot-campos">
+                <label class="campo">
+                  <span>Cantidad (m² o sacos)</span>
+                  <input type="text" id="transporteCantidad" placeholder="Ej: 300 m² o 5 sacos">
+                </label>
+                <label class="campo">
+                  <span>Distrito de entrega</span>
+                  <input type="text" id="transporteDistrito" placeholder="Ej: Trujillo">
+                </label>
+                <label class="campo">
+                  <span>Dirección o referencia de entrega</span>
+                  <input type="text" id="transporteDireccion" placeholder="Ej: Jr. Los Rosales 123, frente al parque">
+                </label>
+              </div>
+              <div class="cot-resultado">
+                <div class="cot-resultado__fila cot-resultado__fila--aviso">
+                  <span>El costo del transporte será confirmado mediante WhatsApp según la cantidad y ubicación de entrega.</span>
+                </div>
+                <button class="btn btn--primario btn--full" id="transporteEnviar" type="button">Cotizar transporte</button>
+                <p class="cot-nota">No manejamos tarifas fijas: el valor depende de la cantidad de metros cuadrados o sacos y la distancia del destino.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PROYECTOS ============ -->
+    <section class="seccion seccion--crema" id="proyectos">
+      <div class="contenedor">
+        <header class="seccion__cabecera">
+          <span class="etiqueta">Espacios que transformamos</span>
+          <h2>Proyectos</h2>
+        </header>
+        <div class="galeria" id="galeriaProyectos"></div>
+      </div>
+    </section>
+
+    <!-- ============ NOSOTROS ============ -->
+    <section class="seccion nosotros" id="nosotros">
+      <div class="contenedor nosotros__grid">
+        <div class="nosotros__media">
+          <img class="nosotros__img nosotros__img--principal" src="images/about/cultivo-gras-natural.webp" alt="Cultivo de gras natural americano en campo agrícola">
+          <img class="nosotros__img nosotros__img--secundaria" src="images/about/campo-cultivo.webp" alt="Campo de cultivo de césped natural con cosechadora">
+        </div>
+        <div class="nosotros__texto">
+          <span class="etiqueta">Nuestra historia</span>
+          <h2>Cultivado con tradición por Doña Alcira</h2>
+          <p>
+            El gras natural se cultiva en terrenos agrícolas hasta alcanzar el punto exacto de
+            madurez. A diferencia del gras sintético, es un producto vivo que necesita riego,
+            luz solar y mantenimiento para conservar su color y crecimiento.
+          </p>
+          <ul class="checklist">
+            <li>Cultivo propio en terrenos agrícolas</li>
+            <li>Corte uniforme y raíz fuerte</li>
+            <li>Asesoría de riego y mantenimiento</li>
+            <li>Entrega por metro cuadrado o saco en tu terreno</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CUIDADOS ============ -->
+    <section class="seccion cuidados">
+      <div class="contenedor">
+        <header class="seccion__cabecera">
+          <span class="etiqueta">Después de la instalación</span>
+          <h2>Cuidados del gras natural</h2>
+        </header>
+        <div class="cuidados__grid" id="listaCuidados"></div>
+      </div>
+    </section>
+
+    <!-- ============ CONTACTO ============ -->
+    <section class="seccion seccion--oscura" id="contacto">
+      <div class="contenedor contacto">
+        <div class="contacto__info">
+          <span class="etiqueta etiqueta--clara">Haz tu pedido</span>
+          <h2>Contacto</h2>
+          <p>Envíanos tus metros cuadrados y te respondemos el mismo día.</p>
+          <ul class="contacto__lista">
+            <li><strong>WhatsApp:</strong> <a id="contactoWa" href="#" target="_blank" rel="noopener">—</a></li>
+            <li><strong>Correo:</strong> <a id="contactoEmail" href="#">—</a></li>
+            <li><strong>Ubicación:</strong> <span id="contactoCiudad">—</span></li>
+            <li><strong>Horario:</strong> <span id="contactoHorario">—</span></li>
+          </ul>
+          <p class="contacto__nota">
+            Los domingos no atendemos, pero puedes escribirnos por WhatsApp para separar
+            tu pedido para otro día (que no sea domingo).
+          </p>
+        </div>
+        <form class="form" id="formPedido" novalidate>
+          <h3>Solicitar cotización</h3>
+          <label>Nombre<input type="text" name="nombre" required placeholder="Tu nombre"></label>
+          <label>Teléfono<input type="tel" name="telefono" required placeholder="Tu teléfono"></label>
+          <label>Metros cuadrados y mensaje
+            <textarea name="mensaje" rows="4" required placeholder="Ej: Necesito 300 m² de gras americano para mi jardín en Trujillo"></textarea>
+          </label>
+          <label class="check"><input type="checkbox" name="transporte"><span>Necesito transporte</span></label>
+          <button type="submit" class="btn btn--primario">Enviar solicitud</button>
+          <p class="form__exito" id="formExito" hidden>¡Gracias! Recibimos tu solicitud, te contactaremos pronto.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="contenedor footer__inner">
+      <img src="logo.svg" alt="GRAS Doña Alcira" class="footer__logo">
+      <p>© <span id="anio"></span> <span id="footerNombre">GRAS Doña Alcira</span> · <span id="footerSlogan"></span></p>
+      <p class="footer__redes">
+        <a id="footerWa" href="#" target="_blank" rel="noopener">WhatsApp</a> ·
+        <a id="footerEmail" href="#">Correo</a> ·
+        <a href="admin.html">Panel administrativo</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Modal detalles -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal__caja" role="dialog" aria-modal="true">
+      <button class="modal__cerrar" id="modalCerrar" aria-label="Cerrar">✕</button>
+      <div class="modal__cuerpo" id="modalCuerpo"></div>
+    </div>
+  </div>
+
+  <a class="wa-float" id="waFloat" href="#" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
+    <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  </a>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

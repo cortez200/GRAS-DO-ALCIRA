@@ -1,0 +1,113 @@
+"""Servidor local de GRAS Doña Alcira: sitio estático + API de configuración."""
+import json
+import os
+import re
+import threading
+from datetime import datetime
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(BASE, "data")
+CONFIG_PATH = os.path.join(DATA, "config.json")
+COTIZACIONES_PATH = os.path.join(DATA, "cotizaciones.json")
+PEDIDOS_PATH = os.path.join(DATA, "pedidos.json")
+
+_lock = threading.Lock()
+
+
+def _read_json(path, default):
+    if not os.path.exists(path):
+        return default
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _write_json(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, path)
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=BASE, **kwargs)
+
+    def log_message(self, fmt, *args):
+        pass
+
+    def _json(self, code, obj):
+        body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _body(self):
+        length = int(self.headers.get("Content-Length") or 0)
+        raw = self.rfile.read(length) if length else b"{}"
+        try:
+            return json.loads(raw.decode("utf-8"))
+        except Exception:
+            return None
+
+    def do_GET(self):
+        path = self.path.split("?", 1)[0]
+        if path == "/api/config":
+            return self._json(200, _read_json(CONFIG_PATH, {}))
+        if path == "/api/cotizaciones":
+            return self._json(200, _read_json(COTIZACIONES_PATH, []))
+        if path == "/api/pedidos":
+            return self._json(200, _read_json(PEDIDOS_PATH, []))
+        if path == "/":
+            self.path = "/index.html"
+        return super().do_GET()
+
+    def do_POST(self):
+        path = self.path.split("?", 1)[0]
+        data = self._body()
+        if data is None:
+            return self._json(400, {"ok": False, "error": "JSON inválido"})
+
+        if path == "/api/config":
+            with _lock:
+                actual = _read_json(CONFIG_PATH, {})
+                actual.update(data)
+                _write_json(CONFIG_PATH, actual)
+            return self._json(200, {"ok": True, "config": actual})
+
+        if path in ("/api/cotizaciones", "/api/pedidos"):
+            data.setdefault("fecha", datetime.now().isoformat(timespec="seconds"))
+            data.setdefault("id", int(datetime.now().timestamp() * 1000))
+            destino = COTIZACIONES_PATH if path.endswith("cotizaciones") else PEDIDOS_PATH
+            with _lock:
+                lista = _read_json(destino, [])
+                lista.insert(0, data)
+                _write_json(destino, lista)
+            return self._json(200, {"ok": True})
+
+        if path == "/api/limpiar":
+            destino = COTIZACIONES_PATH if data.get("tipo") == "cotizaciones" else PEDIDOS_PATH
+            with _lock:
+                _write_json(destino, [])
+            return self._json(200, {"ok": True})
+
+        return self._json(404, {"ok": False, "error": "Ruta no encontrada"})
+
+
+def main():
+    port = int(os.environ.get("PORT", 8000))
+    server = ThreadingHTTPServer(("0.0.0.0", port), Handler)
+    print(f"GRAS Doña Alcira corriendo en http://localhost:{port}")
+    print(f"Panel administrativo: http://localhost:{port}/admin.html")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        server.shutdown()
+
+
+if __name__ == "__main__":
+    main()

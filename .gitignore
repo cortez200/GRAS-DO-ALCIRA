@@ -1,0 +1,12 @@
+# Datos en tiempo real del servidor (no se suben)
+data/cotizaciones.json
+data/pedidos.json
+
+# Python
+__pycache__/
+*.pyc
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store
