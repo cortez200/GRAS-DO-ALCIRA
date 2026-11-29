@@ -62,9 +62,26 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(200, _read_json(COTIZACIONES_PATH, []))
         if path == "/api/pedidos":
             return self._json(200, _read_json(PEDIDOS_PATH, []))
-        if path == "/":
-            self.path = "/index.html"
+        if path in ("/", "/index.html"):
+            return self._serve_index()
         return super().do_GET()
+
+    def _serve_index(self):
+        """Sirve index.html reemplazando {{SITE_URL}} con la URL pública real
+        (necesario para que las imágenes de vista previa al compartir el link
+        funcionen en localhost y en Render sin editar código)."""
+        with open(os.path.join(BASE, "index.html"), "rb") as f:
+            html = f.read().decode("utf-8")
+        proto = self.headers.get("X-Forwarded-Proto") or "http"
+        host = self.headers.get("Host") or "localhost:8000"
+        html = html.replace("{{SITE_URL}}", f"{proto}://{host}")
+        body = html.encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
 
     def do_POST(self):
         path = self.path.split("?", 1)[0]
