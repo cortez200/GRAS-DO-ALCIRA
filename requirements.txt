@@ -1,0 +1,1 @@
+# GRAS Doña Alcira - sin dependencias externas (solo librería estándar de Python)
