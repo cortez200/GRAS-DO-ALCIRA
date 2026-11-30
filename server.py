@@ -66,12 +66,28 @@ class Handler(SimpleHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         if self._proteger_data():
             return
-        # Compatibilidad con cachés viejas que aún piden la imagen .png
-        if path == "/images/social-preview.png":
+        # Imágenes de vista previa: rutas viejas → URL actual (evita cachés rotas)
+        if path in ("/images/social-preview.png", "/images/social-preview.jpg"):
             self.send_response(301)
-            self.send_header("Location", "/images/social-preview.jpg")
+            self.send_header("Location", "/images/gras-og-preview.jpg")
             self.send_header("Content-Length", "0")
             self.end_headers()
+            return
+        if path == "/images/gras-og-preview.jpg":
+            # Sirve la imagen con headers estables para crawlers
+            file_path = os.path.join(BASE, "images", "gras-og-preview.jpg")
+            if not os.path.isfile(file_path):
+                self.send_error(404, "Not found")
+                return
+            with open(file_path, "rb") as f:
+                data = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/jpeg")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "public, max-age=86400")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(data)
             return
         if path == "/api/config":
             cfg = _read_json(CONFIG_PATH, {})
