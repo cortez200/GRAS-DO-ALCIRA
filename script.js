@@ -485,14 +485,32 @@ function initCotizador() {
 /* ---------- Formulario de contacto ---------- */
 function initFormulario() {
   const form = $("#formPedido");
-  form.addEventListener("submit", async (e) => {
+  form.addEventListener("submit", (e) => {
     e.preventDefault();
     if (!form.checkValidity()) return form.reportValidity();
     const datos = Object.fromEntries(new FormData(form).entries());
-    await guardarRegistro("/api/pedidos", datos);
+
+    const mensaje = [
+      "Hola, Gras Doña Alcira. Estoy interesado en realizar un pedido.",
+      "",
+      `Nombre: ${datos.nombre}`,
+      `Teléfono: ${datos.telefono}`,
+      `Mensaje: ${datos.mensaje}`,
+      `Transporte: ${datos.transporte ? "Sí" : "No"}`,
+      "",
+      "Me gustaría confirmar la disponibilidad y el precio final.",
+    ].join("\n");
+
+    /* abrir WhatsApp primero (gesto del usuario) */
+    window.open(waLink(mensaje), "_blank");
+    guardarRegistro("/api/pedidos", datos);
+    copiarImagen("images/hero/hero-cesped-natural.webp").then((ok) => {
+      if (ok) mostrarToast("Imagen copiada: pégala en el chat de WhatsApp.");
+    });
+
     $("#formExito").hidden = false;
     form.reset();
-    setTimeout(() => ($("#formExito").hidden = true), 5000);
+    setTimeout(() => ($("#formExito").hidden = true), 6000);
   });
 }
 
