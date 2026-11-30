@@ -82,6 +82,12 @@
     }
   ],
   "informacion": {
+    "hero": {
+      "etiqueta": "Gras natural americano · Cultivado en el Perú",
+      "titulo": "Gras natural vivo,|listo para instalar",
+      "texto": "Planchas de gras natural americano y esquejes por saco para jardines, viviendas, parques, condominios y campos deportivos. Vendido por metro cuadrado, con sembrado y transporte incluidos como servicios.",
+      "imagen": "images/hero/hero-cesped-natural.webp"
+    },
     "proyectos": [
       {
         "titulo": "Viviendas",

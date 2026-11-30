@@ -263,6 +263,18 @@ function renderCuidados() {
   ).join("");
 }
 
+function renderHero() {
+  const h = (CONFIG.informacion && CONFIG.informacion.hero) || {};
+  if (h.etiqueta) $("#heroEtq").textContent = h.etiqueta;
+  if (h.titulo) $("#heroTit").innerHTML = escaparHtml(h.titulo).replace(/\|/g, "<br>");
+  if (h.texto) $("#heroTxt").innerHTML = escaparHtml(h.texto);
+  if (h.imagen) $("#heroImg").src = h.imagen;
+}
+
+function escaparHtml(s) {
+  return String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+}
+
 function renderContacto() {
   const e = CONFIG.empresa;
   const w = CONFIG.whatsapp;
@@ -558,6 +570,7 @@ async function init() {
   renderServicios();
   renderProyectos();
   renderCuidados();
+  renderHero();
   renderContacto();
   initEnlacesWa();
   initCotizador();

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Administración · GRAS Doña Alcira</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <style>
+    :root {
+      --oscuro: #0d2f1a; --oscuro2: #143d22; --verde: #1b5e20; --verde2: #2e7d32;
+      --hoja: #7cb342; --oro: #c9a227; --fondo: #f2f6ef; --blanco: #fff;
+      --texto: #1e2b1c; --gris: #6b7c68; --borde: #dfe8db; --rojo: #b3261e;
+      --radio: 14px; --sombra: 0 10px 30px rgba(13, 47, 26, 0.10);
+      --fuente: "Segoe UI", Helvetica, Arial, sans-serif;
+      --titulos: Georgia, "Times New Roman", serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--fuente); background: var(--fondo); color: var(--texto); line-height: 1.55; }
+    button { font-family: inherit; cursor: pointer; }
+    a { color: var(--verde2); }
+    [hidden] { display: none !important; }
+
+    /* ============ LOGIN ============ */
+    .login {
+      min-height: 100vh; display: grid; place-items: center; padding: 1.5rem;
+      background: linear-gradient(150deg, #0d2f1a 0%, #14532d 60%, #1b5e20 100%);
+    }
+    .login__caja {
+      width: min(400px, 100%); background: var(--blanco); border-radius: 22px;
+      padding: 2.4rem 2.2rem; box-shadow: 0 30px 70px rgba(0,0,0,.35);
+      display: grid; gap: 1.1rem; text-align: center;
+    }
+    .login__logo { width: 88px; height: 88px; margin: 0 auto; }
+    .login__caja h1 { font-family: var(--titulos); color: var(--oscuro); font-size: 1.5rem; }
+    .login__caja p.sub { color: var(--gris); font-size: .92rem; margin-top: -.6rem; }
+    .login__caja label { text-align: left; display: grid; gap: .35rem; font-size: .84rem; font-weight: 700; color: var(--oscuro); }
+    .login__caja input {
+      border: 1.5px solid var(--borde); border-radius: 10px; padding: .8rem .95rem;
+      font-size: 1rem; width: 100%;
+    }
+    .login__caja input:focus { outline: 2px solid var(--hoja); border-color: var(--hoja); }
+    .login__error { color: var(--rojo); font-size: .87rem; font-weight: 600; min-height: 1.2em; }
+
+    /* ============ BOTONES ============ */
+    .btn {
+      border: none; border-radius: 10px; padding: .7rem 1.4rem; font-weight: 700;
+      font-size: .92rem; background: var(--verde); color: #fff; transition: .18s;
+    }
+    .btn:hover { background: var(--oscuro); transform: translateY(-1px); }
+    .btn--full { width: 100%; }
+    .btn--sec { background: var(--blanco); color: var(--verde); border: 1.5px solid var(--verde); }
+    .btn--sec:hover { background: #eef6ea; color: var(--oscuro); }
+    .btn--suave { background: #eef6ea; color: var(--verde); }
+    .btn--suave:hover { background: var(--hoja); color: #fff; }
+    .btn--peligro { background: #fdecea; color: var(--rojo); border: 1.5px solid #f3c6c2; }
+    .btn--peligro:hover { background: var(--rojo); color: #fff; border-color: var(--rojo); }
+    .btn--mini { padding: .38rem .8rem; font-size: .8rem; border-radius: 8px; }
+
+    /* ============ APP ============ */
+    .app { display: grid; grid-template-columns: 262px 1fr; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      background: linear-gradient(180deg, var(--oscuro) 0%, var(--oscuro2) 100%);
+      color: #d7e8cf; display: flex; flex-direction: column; position: sticky;
+      top: 0; height: 100vh;
+    }
+    .sidebar__marca {
+      display: flex; gap: .75rem; align-items: center; padding: 1.3rem 1.3rem 1.1rem;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+    .sidebar__marca img { width: 46px; height: 46px; background: #fff; border-radius: 50%; padding: 3px; }
+    .sidebar__marca strong { display: block; font-family: var(--titulos); color: #fff; letter-spacing: 1.5px; font-size: 1.02rem; }
+    .sidebar__marca small { color: var(--hoja); font-size: .72rem; text-transform: uppercase; letter-spacing: 2px; }
+    .nav { padding: 1rem .8rem; display: grid; gap: .25rem; flex: 1; align-content: start; overflow-y: auto; }
+    .nav button {
+      text-align: left; background: none; border: none; color: #b9d4ae;
+      padding: .68rem .9rem; border-radius: 10px; font-size: .93rem; font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center; transition: .15s;
+    }
+    .nav button:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .nav button.activo { background: var(--verde2); color: #fff; box-shadow: 0 6px 16px rgba(0,0,0,.25); }
+    .nav .badge { background: var(--oro); color: #fff; font-size: .68rem; padding: .1rem .5rem; border-radius: 999px; font-weight: 800; }
+    .sidebar__pie { padding: 1rem; border-top: 1px solid rgba(255,255,255,.1); display: grid; gap: .5rem; }
+    .sidebar__pie a, .sidebar__pie button {
+      background: none; border: 1px solid rgba(255,255,255,.2); color: #d7e8cf;
+      border-radius: 10px; padding: .6rem; text-align: center; text-decoration: none;
+      font-size: .87rem; font-weight: 600; transition: .15s;
+    }
+    .sidebar__pie a:hover { background: rgba(255,255,255,.1); color: #fff; }
+    .sidebar__pie button:hover { background: var(--rojo); border-color: var(--rojo); color: #fff; }
+
+    /* Main */
+    .main { padding: 1.6rem 2rem 3rem; min-width: 0; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: baseline;
+      gap: 1rem; flex-wrap: wrap; margin-bottom: 1.6rem;
+      padding-bottom: 1rem; border-bottom: 2px solid var(--borde);
+    }
+    .topbar h1 { font-family: var(--titulos); color: var(--oscuro); font-size: 1.75rem; }
+    .topbar p { color: var(--gris); font-size: .9rem; }
+
+    .vista { display: none; animation: aparecer .3s ease; }
+    .vista.activo { display: block; }
+    @keyframes aparecer { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    /* Cards / KPI */
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.1rem; margin-bottom: 1.6rem; }
+    .kpi {
+      background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio);
+      padding: 1.2rem 1.3rem; box-shadow: var(--sombra); position: relative; overflow: hidden;
+    }
+    .kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--hoja); }
+    .kpi--oro::before { background: var(--oro); }
+    .kpi--verde::before { background: var(--verde2); }
+    .kpi__label { font-size: .76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1.3px; color: var(--gris); }
+    .kpi__valor { font-family: var(--titulos); font-size: 2.1rem; color: var(--oscuro); line-height: 1.2; }
+    .kpi__pie { font-size: .8rem; color: var(--gris); }
+
+    .paneles { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3rem; }
+    .panel {
+      background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio);
+      box-shadow: var(--sombra); overflow: hidden;
+    }
+    .panel__head {
+      display: flex; justify-content: space-between; align-items: center; gap: .8rem;
+      padding: 1rem 1.3rem; border-bottom: 1px solid var(--borde); flex-wrap: wrap;
+    }
+    .panel__head h3 { font-family: var(--titulos); color: var(--oscuro); font-size: 1.12rem; }
+    .panel__body { padding: .6rem 1.3rem 1.2rem; }
+
+    /* Tablas */
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    th {
+      text-align: left; font-size: .7rem; text-transform: uppercase; letter-spacing: 1px;
+      color: var(--gris); padding: .7rem .55rem; border-bottom: 2px solid var(--borde);
+    }
+    td { padding: .75rem .55rem; border-bottom: 1px solid #eef3ec; vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f7faf5; }
+    .vacio { color: var(--gris); font-style: italic; padding: 1.6rem .5rem; text-align: center; font-size: .9rem; }
+    .chip {
+      display: inline-block; background: #eef6ea; color: var(--verde); border: 1px solid var(--hoja);
+      font-size: .72rem; font-weight: 800; padding: .16rem .6rem; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: .7px;
+    }
+    .chip--oro { background: #fdf6e3; color: #8a6d10; border-color: #e8d48a; }
+
+    /* Formularios */
+    .tarjeta {
+      background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio);
+      padding: 1.5rem 1.6rem; box-shadow: var(--sombra); margin-bottom: 1.3rem; display: grid; gap: 1rem;
+    }
+    .tarjeta h3 { font-family: var(--titulos); color: var(--oscuro); font-size: 1.2rem; }
+    .tarjeta h3 small { font-family: var(--fuente); font-size: .78rem; color: var(--gris); font-weight: 600; margin-left: .5rem; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: .9rem; }
+    .campo { display: grid; gap: .32rem; }
+    .campo span, .campo label { font-size: .8rem; font-weight: 800; color: var(--oscuro); }
+    .campo input, .campo textarea, .campo select {
+      border: 1.5px solid var(--borde); border-radius: 10px; padding: .68rem .85rem;
+      font-size: .95rem; font-family: inherit; background: #fff; width: 100%;
+    }
+    .campo input:focus, .campo textarea:focus { outline: none; border-color: var(--hoja); box-shadow: 0 0 0 3px rgba(124,179,66,.2); }
+    .campo .hint { font-size: .75rem; color: var(--gris); font-weight: 400; }
+    .check { display: flex; gap: .55rem; align-items: center; font-size: .9rem; font-weight: 700; color: var(--oscuro); }
+    .check input { width: 18px; height: 18px; accent-color: var(--verde2); }
+    .acciones { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: 18px; right: 18px; z-index: 999;
+      background: var(--oscuro); color: #eaf7df; border-left: 5px solid var(--hoja);
+      padding: .9rem 1.3rem; border-radius: 12px; font-weight: 600; font-size: .92rem;
+      box-shadow: 0 16px 40px rgba(0,0,0,.3); opacity: 0; transform: translateX(30px);
+      transition: .3s; pointer-events: none; max-width: min(90vw, 380px);
+    }
+    .toast.visible { opacity: 1; transform: none; }
+    .toast--error { border-left-color: #e57373; }
+
+    @media (max-width: 940px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; }
+      .nav { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); display: grid; }
+      .paneles, .grid2, .grid3 { grid-template-columns: 1fr; }
+      .main { padding: 1.2rem 1rem 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============ LOGIN ============ -->
+  <div class="login" id="vistaLogin">
+    <form class="login__caja" id="formLogin">
+      <img class="login__logo" src="logo.svg" alt="GRAS Doña Alcira">
+      <h1>Panel de administración</h1>
+      <p class="sub">GRAS Doña Alcira · Césped natural americano</p>
+      <label>Clave de acceso
+        <input type="password" id="claveAcceso" placeholder="••••••••" required autocomplete="current-password">
+      </label>
+      <p class="login__error" id="loginError"></p>
+      <button class="btn btn--full" type="submit">Ingresar al panel</button>
+    </form>
+  </div>
+
+  <!-- ============ APP ============ -->
+  <div class="app" id="vistaApp" hidden>
+    <aside class="sidebar">
+      <div class="sidebar__marca">
+        <img src="logo.svg" alt="">
+        <div><strong>GRAS</strong><small>Administración</small></div>
+      </div>
+      <nav class="nav" id="navPanel">
+        <button class="activo" data-vista="dashboard">Dashboard</button>
+        <button data-vista="productos">Productos</button>
+        <button data-vista="servicios">Servicios</button>
+        <button data-vista="contenido">Imágenes y contenido</button>
+        <button data-vista="cotizaciones">Cotizaciones <span class="badge" id="badgeCot">0</span></button>
+        <button data-vista="pedidos">Pedidos <span class="badge" id="badgePed">0</span></button>
+        <button data-vista="configuracion">Configuración</button>
+        <button data-vista="seguridad">Seguridad</button>
+      </nav>
+      <div class="sidebar__pie">
+        <a href="/" target="_blank" rel="noopener">Ver sitio público</a>
+        <button id="btnSalir">Cerrar sesión</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="tituloVista">Dashboard</h1>
+          <p id="subVista">Resumen general de la operación</p>
+        </div>
+        <span class="chip" id="fechaHoy"></span>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section class="vista activo" data-vista="dashboard">
+        <div class="kpis">
+          <div class="kpi kpi--verde"><div class="kpi__label">Cotizaciones</div><div class="kpi__valor" id="kpiCot">0</div><div class="kpi__pie">solicitudes de cotización</div></div>
+          <div class="kpi kpi--oro"><div class="kpi__label">Pedidos</div><div class="kpi__valor" id="kpiPed">0</div><div class="kpi__pie">formularios recibidos</div></div>
+          <div class="kpi"><div class="kpi__label">Productos activos</div><div class="kpi__valor" id="kpiProd">0</div><div class="kpi__pie">disponibles a la venta</div></div>
+          <div class="kpi kpi--verde"><div class="kpi__label">Servicios activos</div><div class="kpi__valor" id="kpiServ">0</div><div class="kpi__pie">sembrado y transporte</div></div>
+        </div>
+
+        <div class="paneles">
+          <div class="panel">
+            <div class="panel__head">
+              <h3>Últimos pedidos</h3>
+              <button class="btn btn--suave btn--mini" data-ir="pedidos">Ver todos</button>
+            </div>
+            <div class="panel__body" id="dashPedidos"></div>
+          </div>
+          <div class="panel">
+            <div class="panel__head">
+              <h3>Últimas cotizaciones</h3>
+              <button class="btn btn--suave btn--mini" data-ir="cotizaciones">Ver todas</button>
+            </div>
+            <div class="panel__body" id="dashCotizaciones"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRODUCTOS -->
+      <section class="vista" data-vista="productos">
+        <div id="listaAdminProductos"></div>
+        <div class="acciones">
+          <button class="btn" id="guardarProductos">Guardar productos</button>
+        </div>
+      </section>
+
+      <!-- SERVICIOS -->
+      <section class="vista" data-vista="servicios">
+        <div id="listaAdminServicios"></div>
+        <div class="acciones">
+          <button class="btn" id="guardarServicios">Guardar servicios</button>
+        </div>
+      </section>
+
+      <!-- CONTENIDO -->
+      <section class="vista" data-vista="contenido">
+        <div class="tarjeta">
+          <h3>Sección principal (hero) <small>imagen, título y texto de portada</small></h3>
+          <div class="grid2">
+            <div class="campo"><span>Etiqueta superior</span><input id="heroEtiqueta"></div>
+            <div class="campo"><span>Imagen de portada</span><input id="heroImagen" placeholder="images/hero/..."></div>
+          </div>
+          <div class="campo"><span>Título principal (usa | para partir líneas)</span><input id="heroTitulo" placeholder="Gras natural vivo,|listo para instalar"></div>
+          <div class="campo"><span>Texto de portada</span><textarea id="heroTexto" rows="3"></textarea></div>
+          <div class="acciones"><button class="btn btn--suave" id="guardarHero">Guardar portada</button></div>
+        </div>
+
+        <div class="tarjeta">
+          <h3>Proyectos (galería)</h3>
+          <div id="listaAdminProyectos" style="display:grid;gap:1rem"></div>
+          <div class="acciones"><button class="btn" id="guardarContenido">Guardar contenido</button></div>
+        </div>
+
+        <div class="tarjeta">
+          <h3>Cuidados</h3>
+          <div id="listaAdminCuidados" style="display:grid;gap:1rem"></div>
+        </div>
+        <p class="campo"><span class="hint">Coloca tus fotos en las carpetas images/ y escribe la ruta (ej: images/hero/mi-foto.webp).</span></p>
+      </section>
+
+      <!-- COTIZACIONES -->
+      <section class="vista" data-vista="cotizaciones">
+        <div class="panel">
+          <div class="panel__head">
+            <h3>Cotizaciones generadas desde el sitio</h3>
+            <div class="acciones">
+              <button class="btn btn--suave btn--mini" id="exportarCot">Exportar CSV</button>
+              <button class="btn btn--peligro btn--mini" id="limpiarCot">Vaciar</button>
+            </div>
+          </div>
+          <div class="panel__body" id="tablaCot"></div>
+        </div>
+      </section>
+
+      <!-- PEDIDOS -->
+      <section class="vista" data-vista="pedidos">
+        <div class="panel">
+          <div class="panel__head">
+            <h3>Pedidos / solicitudes de contacto</h3>
+            <div class="acciones">
+              <button class="btn btn--suave btn--mini" id="exportarPed">Exportar CSV</button>
+              <button class="btn btn--peligro btn--mini" id="limpiarPed">Vaciar</button>
+            </div>
+          </div>
+          <div class="panel__body" id="tablaPed"></div>
+        </div>
+      </section>
+
+      <!-- CONFIGURACIÓN -->
+      <section class="vista" data-vista="configuracion">
+        <div class="tarjeta">
+          <h3>Información comercial</h3>
+          <div class="grid2">
+            <div class="campo"><span>Nombre</span><input id="empNombre"></div>
+            <div class="campo"><span>Slogan</span><input id="empSlogan"></div>
+            <div class="campo"><span>Ciudad</span><input id="empCiudad"></div>
+            <div class="campo"><span>Horario</span><input id="empHorario"></div>
+            <div class="campo"><span>Dirección</span><input id="empDireccion"></div>
+            <div class="campo"><span>Correo (interno, no se muestra)</span><input id="empEmail"></div>
+          </div>
+          <div class="campo"><span>Descripción</span><textarea id="empDescripcion" rows="2"></textarea></div>
+        </div>
+
+        <div class="tarjeta">
+          <h3>WhatsApp centralizado</h3>
+          <div class="grid3">
+            <div class="campo"><span>Número internacional (sin +)</span><input id="waNumero" placeholder="51946309886"><span class="hint">Para los enlaces wa.me</span></div>
+            <div class="campo"><span>Número a mostrar</span><input id="waMostrar" placeholder="946 309 886"></div>
+            <div class="campo"><span>Número comercial original</span><input id="waOriginal" placeholder="946309886"></div>
+          </div>
+        </div>
+
+        <div class="acciones">
+          <button class="btn" id="guardarEmpresa">Guardar configuración</button>
+        </div>
+      </section>
+
+      <!-- SEGURIDAD -->
+      <section class="vista" data-vista="seguridad">
+        <div class="tarjeta" style="max-width:520px">
+          <h3>Cambiar clave de acceso</h3>
+          <div class="campo">
+            <span>Nueva clave</span>
+            <input type="text" id="nuevaClave" placeholder="Mínimo 6 caracteres">
+            <span class="hint">Se guarda en el servidor; nadie puede leerla desde la web pública.</span>
+          </div>
+          <div class="acciones"><button class="btn" id="guardarClave">Actualizar clave</button></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toastPanel"></div>
+
+  <script src="panel.js"></script>
+</body>
+</html>

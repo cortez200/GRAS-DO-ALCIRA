@@ -1,7 +1,6 @@
 """Servidor local de GRAS Doña Alcira: sitio estático + API de configuración."""
 import json
 import os
-import re
 import threading
 from datetime import datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -54,10 +53,23 @@ class Handler(SimpleHTTPRequestHandler):
         except Exception:
             return None
 
+    def _proteger_data(self):
+        """Bloquea el acceso directo a los archivos internos (data/...)."""
+        path = self.path.split("?", 1)[0]
+        if path.startswith("/data/") or path.endswith(".json") and path != "/api/config":
+            if not path.startswith("/api/"):
+                self.send_error(403, "Forbidden")
+                return True
+        return False
+
     def do_GET(self):
         path = self.path.split("?", 1)[0]
+        if self._proteger_data():
+            return
         if path == "/api/config":
-            return self._json(200, _read_json(CONFIG_PATH, {}))
+            cfg = _read_json(CONFIG_PATH, {})
+            cfg.pop("admin", None)  # la clave NUNCA sale por la API pública
+            return self._json(200, cfg)
         if path == "/api/cotizaciones":
             return self._json(200, _read_json(COTIZACIONES_PATH, []))
         if path == "/api/pedidos":
@@ -66,35 +78,27 @@ class Handler(SimpleHTTPRequestHandler):
             return self._serve_index()
         return super().do_GET()
 
-    def _serve_index(self):
-        """Sirve index.html reemplazando {{SITE_URL}} con la URL pública real
-        (necesario para que las imágenes de vista previa al compartir el link
-        funcionen en localhost y en Render sin editar código)."""
-        with open(os.path.join(BASE, "index.html"), "rb") as f:
-            html = f.read().decode("utf-8")
-        proto = self.headers.get("X-Forwarded-Proto") or "http"
-        host = self.headers.get("Host") or "localhost:8000"
-        html = html.replace("{{SITE_URL}}", f"{proto}://{host}")
-        body = html.encode("utf-8")
-        self.send_response(200)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        self.wfile.write(body)
-
     def do_POST(self):
         path = self.path.split("?", 1)[0]
+        if self._proteger_data():
+            return
         data = self._body()
         if data is None:
             return self._json(400, {"ok": False, "error": "JSON inválido"})
+
+        if path == "/api/login":
+            cfg = _read_json(CONFIG_PATH, {})
+            clave = (cfg.get("admin") or {}).get("clave", "")
+            if data.get("clave") == clave and clave:
+                return self._json(200, {"ok": True})
+            return self._json(401, {"ok": False, "error": "Clave incorrecta"})
 
         if path == "/api/config":
             with _lock:
                 actual = _read_json(CONFIG_PATH, {})
                 actual.update(data)
                 _write_json(CONFIG_PATH, actual)
-            return self._json(200, {"ok": True, "config": actual})
+            return self._json(200, {"ok": True})
 
         if path in ("/api/cotizaciones", "/api/pedidos"):
             data.setdefault("fecha", datetime.now().isoformat(timespec="seconds"))
@@ -114,12 +118,27 @@ class Handler(SimpleHTTPRequestHandler):
 
         return self._json(404, {"ok": False, "error": "Ruta no encontrada"})
 
+    def _serve_index(self):
+        """Sirve index.html reemplazando {{SITE_URL}} con la URL pública real."""
+        with open(os.path.join(BASE, "index.html"), "rb") as f:
+            html = f.read().decode("utf-8")
+        proto = self.headers.get("X-Forwarded-Proto") or "http"
+        host = self.headers.get("Host") or "localhost:8000"
+        html = html.replace("{{SITE_URL}}", f"{proto}://{host}")
+        body = html.encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
 
 def main():
     port = int(os.environ.get("PORT", 8000))
     server = ThreadingHTTPServer(("0.0.0.0", port), Handler)
     print(f"GRAS Doña Alcira corriendo en http://localhost:{port}")
-    print(f"Panel administrativo: http://localhost:{port}/admin.html")
+    print(f"Panel administrativo: http://localhost:{port}/panel-gras-alcira.html")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
