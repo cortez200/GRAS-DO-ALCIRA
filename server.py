@@ -66,6 +66,13 @@ class Handler(SimpleHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         if self._proteger_data():
             return
+        # Compatibilidad con cachés viejas que aún piden la imagen .png
+        if path == "/images/social-preview.png":
+            self.send_response(301)
+            self.send_header("Location", "/images/social-preview.jpg")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         if path == "/api/config":
             cfg = _read_json(CONFIG_PATH, {})
             cfg.pop("admin", None)  # la clave NUNCA sale por la API pública
