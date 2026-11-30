@@ -272,9 +272,6 @@ function renderContacto() {
   $("#footerWa").href = wa;
   $("#contactoWa").href = wa;
   $("#contactoWa").textContent = w.mostrar || w.numero;
-  $("#contactoEmail").href = `mailto:${e.email}`;
-  $("#contactoEmail").textContent = e.email;
-  $("#footerEmail").href = `mailto:${e.email}`;
   $("#contactoCiudad").textContent = e.ciudad;
   $("#contactoHorario").textContent = e.horario;
   $("#footerNombre").textContent = e.nombre;
