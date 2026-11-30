@@ -512,6 +512,12 @@ function initEnlacesWa() {
   });
 }
 
+/* ---------- Pantalla de carga ---------- */
+function ocultarSplash() {
+  const s = document.getElementById("splash");
+  if (s) s.classList.add("oculto");
+}
+
 /* ---------- Init ---------- */
 async function init() {
   $("#anio").textContent = new Date().getFullYear();
@@ -528,6 +534,7 @@ async function init() {
     const r = await fetch("/api/config", { cache: "no-store" });
     CONFIG = await r.json();
   } catch (e) {
+    ocultarSplash();
     alert("No se pudo cargar la configuración. Revisa que el servidor esté corriendo (python server.py).");
     return;
   }
@@ -543,6 +550,13 @@ async function init() {
   calcularPlancha();
   calcularEsqueje();
   calcularSembrado();
+
+  /* esperar un instante para que se vea la carga aunque todo sea rápido */
+  setTimeout(ocultarSplash, 500);
 }
+
+/* ocultar el splash pase lo que pase al terminar de cargar la página */
+window.addEventListener("load", () => setTimeout(ocultarSplash, 2500));
+setTimeout(ocultarSplash, 8000); /* red de seguridad */
 
 init();
