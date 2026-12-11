@@ -5,6 +5,7 @@ data/pedidos.json
 # Python
 __pycache__/
 *.pyc
+server.log
 
 # Sistema
 Thumbs.db

@@ -26,6 +26,42 @@
   <link rel="canonical" href="https://gras-dona-alcira.onrender.com/">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <link rel="stylesheet" href="styles.css">
+  <!-- Datos estructurados para Google (aparecer en búsquedas locales) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "@id": "{{SITE_URL}}/#negocio",
+    "name": "GRAS Doña Alcira",
+    "description": "Venta de gras natural americano en plancha y esquejes por saco, con servicio de sembrado y transporte en Trujillo, Perú.",
+    "url": "{{SITE_URL}}/",
+    "image": "{{SITE_URL}}/images/gras-og-preview.jpg",
+    "telephone": "+51946309886",
+    "priceRange": "S/ 8 - S/ 15 por m² o saco",
+    "areaServed": { "@type": "City", "name": "Trujillo" },
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Trujillo",
+      "addressRegion": "La Libertad",
+      "addressCountry": "PE"
+    },
+    "openingHours": "Mo-Fr 07:00-18:00",
+    "makesOffer": [
+      {
+        "@type": "Offer",
+        "itemOffered": { "@type": "Product", "name": "Gras natural americano en plancha" },
+        "price": "8",
+        "priceCurrency": "PEN"
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": { "@type": "Product", "name": "Semilla de gras natural en esqueje por saco" },
+        "price": "15",
+        "priceCurrency": "PEN"
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
 
@@ -34,6 +70,13 @@
     <div class="splash__bolita"></div>
     <p class="splash__nombre">GRAS DOÑA ALCIRA</p>
     <p class="splash__sub">Cargando...</p>
+  </div>
+
+  <!-- Barra de oferta / confianza -->
+  <div class="anuncio" id="anuncio">
+    <div class="contenedor anuncio__inner">
+      <span class="anuncio__texto" id="anuncioTexto">Asesoría gratis y cotización el mismo día · Entrega en Trujillo y alrededores</span>
+    </div>
   </div>
 
   <header class="header" id="header">
@@ -47,11 +90,9 @@
       </a>
 
       <nav class="nav" id="nav">
-        <a href="#inicio">Inicio</a>
         <a href="#productos">Productos</a>
         <a href="#servicios">Servicios</a>
         <a href="#presupuesto">Presupuesto</a>
-        <a href="#proyectos">Proyectos</a>
         <a href="#contacto">Contacto</a>
       </nav>
 
@@ -78,8 +119,8 @@
           con sembrado y transporte incluidos como servicios.
         </p>
         <div class="hero__botones">
-          <a href="#productos" class="btn btn--primario">Ver productos</a>
-          <a href="#presupuesto" class="btn btn--claro">Calcular presupuesto</a>
+          <a href="#presupuesto" class="btn btn--primario">Calcular mi precio</a>
+          <a href="#productos" class="btn btn--claro">Ver productos</a>
         </div>
         <ul class="hero__stats">
           <li><strong id="statPrecio">S/ 8.00</strong><span>por m² en plancha</span></li>
@@ -271,6 +312,18 @@
       </div>
     </section>
 
+    <!-- ============ TESTIMONIOS ============ -->
+    <section class="seccion" id="testimonios">
+      <div class="contenedor">
+        <header class="seccion__cabecera">
+          <span class="etiqueta">Clientes que ya instalaron</span>
+          <h2>Testimonios</h2>
+          <p>Lo que dicen quienes ya llevaron gras natural a su jardín o área verde.</p>
+        </header>
+        <div class="testimonios" id="listaTestimonios"></div>
+      </div>
+    </section>
+
     <!-- ============ NOSOTROS ============ -->
     <section class="seccion nosotros" id="nosotros">
       <div class="contenedor nosotros__grid">
@@ -304,6 +357,18 @@
           <h2>Cuidados del gras natural</h2>
         </header>
         <div class="cuidados__grid" id="listaCuidados"></div>
+      </div>
+    </section>
+
+    <!-- ============ PREGUNTAS FRECUENTES ============ -->
+    <section class="seccion seccion--crema" id="preguntas">
+      <div class="contenedor">
+        <header class="seccion__cabecera">
+          <span class="etiqueta">Resolvemos tus dudas</span>
+          <h2>Preguntas frecuentes</h2>
+          <p>Lo que más nos consultan antes de comprar. Si te queda alguna duda, escríbenos por WhatsApp.</p>
+        </header>
+        <div class="faq" id="listaFaq"></div>
       </div>
     </section>
 
@@ -343,9 +408,6 @@
     <div class="contenedor footer__inner">
       <img src="logo.svg" alt="GRAS Doña Alcira" class="footer__logo">
       <p>© <span id="anio"></span> <span id="footerNombre">GRAS Doña Alcira</span> · <span id="footerSlogan"></span></p>
-      <p class="footer__redes">
-        <a id="footerWa" href="#" target="_blank" rel="noopener">WhatsApp</a>
-      </p>
     </div>
   </footer>
 
@@ -355,6 +417,12 @@
       <button class="modal__cerrar" id="modalCerrar" aria-label="Cerrar">✕</button>
       <div class="modal__cuerpo" id="modalCuerpo"></div>
     </div>
+  </div>
+
+  <!-- Barra de acción fija (móvil) -->
+  <div class="barra-movil" id="barraMovil">
+    <a href="#presupuesto" class="barra-movil__btn barra-movil__btn--calc">Calcular mi precio</a>
+    <a class="barra-movil__btn barra-movil__btn--wa" id="barraWa" href="#" target="_blank" rel="noopener">WhatsApp</a>
   </div>
 
   <a class="wa-float" id="waFloat" href="#" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">

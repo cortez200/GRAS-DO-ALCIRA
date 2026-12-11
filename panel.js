@@ -8,14 +8,12 @@ const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 
 const VISTAS = {
-  dashboard: ["Dashboard", "Resumen general de la operación"],
-  productos: ["Productos", "Precios, presentación y disponibilidad"],
-  servicios: ["Servicios", "Sembrado y transporte"],
-  contenido: ["Imágenes y contenido", "Portada, proyectos y cuidados"],
-  cotizaciones: ["Cotizaciones", "Solicitudes generadas desde el presupuestador"],
-  pedidos: ["Pedidos", "Formularios de contacto recibidos"],
-  configuracion: ["Configuración", "Datos comerciales y número de WhatsApp"],
-  seguridad: ["Seguridad", "Acceso al panel administrativo"],
+  dashboard: ["Inicio", "Lo último que llega de tu web"],
+  productos: ["Precios y servicios", "Cambia tus precios desde aquí"],
+  contenido: ["Fotos y textos", "Portada, testimonios y galería"],
+  cotizaciones: ["Consultas", "Clientes que pidieron precios"],
+  pedidos: ["Pedidos", "Mensajes del formulario de tu web"],
+  configuracion: ["Mis datos", "WhatsApp, datos del negocio y clave"],
 };
 
 /* ---------- Utilidades ---------- */
@@ -126,41 +124,55 @@ document.addEventListener("click", (e) => {
 function pintarDashboard() {
   $("#kpiCot").textContent = COTIZACIONES.length;
   $("#kpiPed").textContent = PEDIDOS.length;
-  $("#kpiProd").textContent = (CONFIG.productos || []).filter((p) => p.disponible).length;
-  $("#kpiServ").textContent = (CONFIG.servicios || []).filter((s) => s.disponible !== false).length;
   $("#badgeCot").textContent = COTIZACIONES.length;
   $("#badgePed").textContent = PEDIDOS.length;
 
-  const ultPed = PEDIDOS.slice(0, 5);
-  $("#dashPedidos").innerHTML = ultPed.length
-    ? `<table><thead><tr><th>Fecha</th><th>Cliente</th><th></th></tr></thead><tbody>
-        ${ultPed.map((p) => `<tr>
-          <td>${esc(fechaCorta(p.fecha))}</td>
-          <td><strong>${esc(p.nombre || "—")}</strong><br><span style="color:var(--gris);font-size:.82rem">${esc((p.mensaje || "").slice(0, 60))}…</span></td>
-          <td>${responderBtn(p)}</td>
-        </tr>`).join("")}
-      </tbody></table>`
-    : `<p class="vacio">Aún no hay pedidos.</p>`;
+  const recientes = [
+    ...PEDIDOS.slice(0, 5).map((p) => ({ fecha: p.fecha, html: fichaPedido(p) })),
+    ...COTIZACIONES.slice(0, 5).map((c) => ({ fecha: c.fecha, html: fichaConsulta(c) })),
+  ]
+    .sort((a, b) => String(b.fecha || "").localeCompare(String(a.fecha || "")))
+    .slice(0, 6);
 
-  const ultCot = COTIZACIONES.slice(0, 5);
-  $("#dashCotizaciones").innerHTML = ultCot.length
-    ? `<table><thead><tr><th>Fecha</th><th>Tipo</th><th></th></tr></thead><tbody>
-        ${ultCot.map((c) => `<tr>
-          <td>${esc(fechaCorta(c.fecha))}</td>
-          <td><span class="chip">${esc(c.tipo)}</span></td>
-          <td><button class="btn btn--suave btn--mini" data-copiar="${esc(c.resumen || "")}">Copiar</button></td>
-        </tr>`).join("")}
-      </tbody></table>`
-    : `<p class="vacio">Aún no hay cotizaciones.</p>`;
+  $("#dashRecientes").innerHTML = recientes.length
+    ? recientes.map((r) => r.html).join("")
+    : `<p class="vacio">Todavía no hay mensajes. Cuando alguien te escriba desde la web, aparecerá aquí.</p>`;
 }
 
-function responderBtn(p) {
+function fichaConsulta(c) {
+  return `
+    <div class="ficha">
+      <div class="ficha__top">
+        <span class="chip">${esc(c.tipo)}</span>
+        <span class="ficha__fecha">${esc(fechaCorta(c.fecha))}</span>
+      </div>
+      <p>${esc(c.resumen || "")}</p>
+      <div class="acciones">
+        <button class="btn btn--suave btn--mini" data-copiar="${esc(c.resumen || "")}">Copiar</button>
+      </div>
+    </div>`;
+}
+
+function fichaPedido(p) {
   const num = waDeTelefono(p.telefono);
-  if (!num) return `<span style="color:var(--gris)">—</span>`;
   const msg = encodeURIComponent(
     `Hola ${p.nombre || ""}, te escribimos desde GRAS Doña Alcira. Recibimos tu solicitud: "${p.mensaje || ""}". ¿Podemos confirmar los detalles?`
   );
-  return `<a class="btn btn--suave btn--mini" href="https://wa.me/${num}?text=${msg}" target="_blank" rel="noopener">Responder</a>`;
+  const btn = num
+    ? `<a class="btn btn--mini" style="background:#128c7e;color:#fff" href="https://wa.me/${num}?text=${msg}" target="_blank" rel="noopener">Responder por WhatsApp</a>`
+    : `<span class="hint">Sin teléfono para responder</span>`;
+  return `
+    <div class="ficha">
+      <div class="ficha__top">
+        <strong>${esc(p.nombre || "Cliente")}</strong>
+        <span class="ficha__fecha">${esc(fechaCorta(p.fecha))}</span>
+      </div>
+      <p>${esc(p.mensaje || "")}</p>
+      <div class="acciones">
+        ${btn}
+        <span class="chip ${p.transporte ? "chip--oro" : ""}">${p.transporte ? "Con transporte" : "Sin transporte"}</span>
+      </div>
+    </div>`;
 }
 
 document.addEventListener("click", (e) => {
@@ -178,17 +190,26 @@ function pintarProductos() {
     <div class="tarjeta" data-prod="${i}">
       <h3>${esc(p.nombre)} <small>${esc(p.categoria || "")}</small></h3>
       <div class="grid3">
-        <div class="campo"><span>Nombre</span><input data-f="nombre" value="${esc(p.nombre)}"></div>
-        <div class="campo"><span>Precio</span><input data-f="precio" type="number" step="0.01" value="${p.precio}"></div>
-        <div class="campo"><span>Unidad de venta</span><input data-f="unidad" value="${esc(p.unidad)}"></div>
-        <div class="campo"><span>Presentación</span><input data-f="presentacion" value="${esc(p.presentacion || "")}"></div>
-        <div class="campo"><span>Rendimiento por saco (m²)</span><input data-f="rendimiento" type="number" step="1" value="${p.rendimiento ?? ""}"></div>
-        <div class="campo"><span>Categoría</span><input data-f="categoria" value="${esc(p.categoria || "")}"></div>
+        <div class="campo"><span>Precio (S/)</span><input data-f="precio" type="number" step="0.01" value="${p.precio}"></div>
+        <div class="campo"><span>Vendido por</span><input data-f="unidad" value="${esc(p.unidad)}" placeholder="m² o saco"></div>
+        <div class="campo" style="justify-content:end">
+          <label class="check"><input type="checkbox" data-f="disponible" ${p.disponible ? "checked" : ""}> A la venta</label>
+        </div>
       </div>
-      <div class="campo"><span>Fotografía</span><input data-f="imagen" value="${esc(p.imagen || "")}"></div>
-      <div class="campo"><span>Descripción</span><textarea data-f="descripcion" rows="2">${esc(p.descripcion || "")}</textarea></div>
-      <div class="campo"><span>Características (una por línea)</span><textarea data-f="caracteristicas" rows="5">${esc((p.caracteristicas || []).join("\n"))}</textarea></div>
-      <label class="check"><input type="checkbox" data-f="disponible" ${p.disponible ? "checked" : ""}> Disponible a la venta</label>
+      <details class="mas">
+        <summary>Más opciones (nombre, foto y descripción)</summary>
+        <div class="grid2">
+          <div class="campo"><span>Nombre</span><input data-f="nombre" value="${esc(p.nombre)}"></div>
+          <div class="campo"><span>Categoría</span><input data-f="categoria" value="${esc(p.categoria || "")}"></div>
+        </div>
+        <div class="grid2">
+          <div class="campo"><span>Presentación</span><input data-f="presentacion" value="${esc(p.presentacion || "")}"></div>
+          <div class="campo"><span>Rendimiento por saco (m²)</span><input data-f="rendimiento" type="number" step="1" value="${p.rendimiento ?? ""}"></div>
+        </div>
+        <div class="campo"><span>Foto</span><input data-f="imagen" value="${esc(p.imagen || "")}" placeholder="images/products/..."></div>
+        <div class="campo"><span>Descripción</span><textarea data-f="descripcion" rows="2">${esc(p.descripcion || "")}</textarea></div>
+        <div class="campo"><span>Características (una por línea)</span><textarea data-f="caracteristicas" rows="4">${esc((p.caracteristicas || []).join("\n"))}</textarea></div>
+      </details>
     </div>`).join("");
 }
 
@@ -219,19 +240,23 @@ function pintarServicios() {
     <div class="tarjeta" data-serv="${i}">
       <h3>${esc(s.nombre)}</h3>
       ${s.id === "transporte" ? `
-        <div class="grid2">
-          <div class="campo"><span>Texto de precio</span><input data-f="precioTexto" value="${esc(s.precioTexto || "")}"></div>
-          <div class="campo"><span>Fotografía</span><input data-f="imagen" value="${esc(s.imagen || "")}"></div>
-        </div>` : `
+        <div class="campo"><span>Precio que se muestra</span><input data-f="precioTexto" value="${esc(s.precioTexto || "")}"></div>
+      ` : `
         <div class="grid3">
-          <div class="campo"><span>Precio referencial por m²</span><input data-f="precioReferencial" type="number" step="0.01" value="${s.precioReferencial}"></div>
-          <div class="campo"><span>Unidad</span><input data-f="unidad" value="${esc(s.unidad || "m²")}"></div>
-          <div class="campo"><span>Fotografía</span><input data-f="imagen" value="${esc(s.imagen || "")}"></div>
+          <div class="campo"><span>Precio desde (S/ por m²)</span><input data-f="precioReferencial" type="number" step="0.01" value="${s.precioReferencial}"></div>
+          <div class="campo"><span>Incluye</span><input data-f="incluye" value="${esc(s.incluye || "")}"></div>
+          <div class="campo" style="justify-content:end">
+            <label class="check"><input type="checkbox" data-f="disponible" ${s.disponible !== false ? "checked" : ""}> Activo</label>
+          </div>
         </div>
-        <div class="campo"><span>Incluye</span><input data-f="incluye" value="${esc(s.incluye || "")}"></div>`}
-      <div class="campo"><span>Descripción</span><textarea data-f="descripcion" rows="2">${esc(s.descripcion || "")}</textarea></div>
-      <div class="campo"><span>Nota / condiciones</span><textarea data-f="nota" rows="2">${esc(s.nota || "")}</textarea></div>
-      <label class="check"><input type="checkbox" data-f="disponible" ${s.disponible ? "checked" : ""}> Servicio activo</label>
+      `}
+      <details class="mas">
+        <summary>Más opciones (foto y descripción)</summary>
+        <div class="campo"><span>Foto</span><input data-f="imagen" value="${esc(s.imagen || "")}" placeholder="images/services/..."></div>
+        <div class="campo"><span>Descripción</span><textarea data-f="descripcion" rows="2">${esc(s.descripcion || "")}</textarea></div>
+        <div class="campo"><span>Nota / condiciones</span><textarea data-f="nota" rows="2">${esc(s.nota || "")}</textarea></div>
+        ${s.id === "transporte" ? `<label class="check"><input type="checkbox" data-f="disponible" ${s.disponible !== false ? "checked" : ""}> Activo</label>` : ""}
+      </details>
     </div>`).join("");
 }
 
@@ -276,7 +301,49 @@ function pintarContenido() {
       <div class="campo"><span>Texto</span><input data-f="texto" value="${esc(c.texto)}"></div>
       <div class="campo"><span>Imagen</span><input data-f="imagen" value="${esc(c.imagen)}"></div>
     </div>`).join("");
+
+  pintarTestimonios();
 }
+
+function pintarTestimonios() {
+  const info = CONFIG.informacion || (CONFIG.informacion = {});
+  info.testimonios = info.testimonios || [];
+  $("#listaAdminTestimonios").innerHTML = info.testimonios.map((t, i) => `
+    <div class="tarjeta" data-testi="${i}" style="padding:1rem">
+      <div class="grid3">
+        <div class="campo"><span>Nombre del cliente</span><input data-f="nombre" value="${esc(t.nombre || "")}"></div>
+        <div class="campo"><span>Ubicación / tipo de obra</span><input data-f="ubicacion" value="${esc(t.ubicacion || "")}"></div>
+      </div>
+      <div class="campo"><span>Testimonio</span><textarea data-f="texto" rows="3">${esc(t.texto || "")}</textarea></div>
+      <div class="acciones"><button class="btn btn--peligro btn--mini" data-quitarti="${i}">Quitar</button></div>
+    </div>`).join("") || `<p class="vacio">Aún no hay testimonios.</p>`;
+
+  $$("#listaAdminTestimonios [data-quitarti]").forEach((b) =>
+    b.addEventListener("click", () => {
+      CONFIG.informacion.testimonios.splice(Number(b.dataset.quitarti), 1);
+      pintarTestimonios();
+    })
+  );
+}
+
+$("#agregarTestimonio").addEventListener("click", () => {
+  const info = CONFIG.informacion || (CONFIG.informacion = {});
+  info.testimonios = info.testimonios || [];
+  info.testimonios.push({ nombre: "", ubicacion: "", texto: "" });
+  pintarTestimonios();
+});
+
+$("#guardarTestimonios").addEventListener("click", async () => {
+  const filas = $$("#listaAdminTestimonios [data-testi]");
+  CONFIG.informacion.testimonios = filas.map((row) => ({
+    nombre: row.querySelector('[data-f="nombre"]').value,
+    ubicacion: row.querySelector('[data-f="ubicacion"]').value,
+    texto: row.querySelector('[data-f="texto"]').value,
+  })).filter((t) => t.texto.trim() || t.nombre.trim());
+  await postJSON("/api/config", { informacion: CONFIG.informacion });
+  pintarTestimonios();
+  toast("Testimonios guardados correctamente.");
+});
 
 $("#guardarHero").addEventListener("click", async () => {
   CONFIG.informacion.hero = {
@@ -321,31 +388,14 @@ async function cargarRegistros() {
 
 function pintarCotizaciones() {
   $("#tablaCot").innerHTML = COTIZACIONES.length
-    ? `<table><thead><tr><th>Fecha</th><th>Tipo</th><th>Detalle</th><th>Resumen</th><th></th></tr></thead><tbody>
-        ${COTIZACIONES.map((c) => `<tr>
-          <td>${esc(fechaCorta(c.fecha))}</td>
-          <td><span class="chip">${esc(c.tipo)}</span></td>
-          <td style="font-size:.8rem;color:var(--gris)">${esc(JSON.stringify(c.datos || {}))}</td>
-          <td>${esc((c.resumen || "").slice(0, 90))}…</td>
-          <td><button class="btn btn--suave btn--mini" data-copiar="${esc(c.resumen || "")}">Copiar</button></td>
-        </tr>`).join("")}
-      </tbody></table>`
-    : `<p class="vacio">Aún no hay cotizaciones registradas.</p>`;
+    ? COTIZACIONES.map(fichaConsulta).join("")
+    : `<p class="vacio">Aún no hay consultas de precios.</p>`;
 }
 
 function pintarPedidos() {
   $("#tablaPed").innerHTML = PEDIDOS.length
-    ? `<table><thead><tr><th>Fecha</th><th>Nombre</th><th>Teléfono</th><th>Mensaje</th><th>Transporte</th><th></th></tr></thead><tbody>
-        ${PEDIDOS.map((p) => `<tr>
-          <td>${esc(fechaCorta(p.fecha))}</td>
-          <td><strong>${esc(p.nombre || "—")}</strong></td>
-          <td>${esc(p.telefono || "—")}</td>
-          <td>${esc(p.mensaje || "")}</td>
-          <td>${p.transporte ? '<span class="chip chip--oro">Sí</span>' : "No"}</td>
-          <td>${responderBtn(p)}</td>
-        </tr>`).join("")}
-      </tbody></table>`
-    : `<p class="vacio">Aún no hay pedidos registrados.</p>`;
+    ? PEDIDOS.map(fichaPedido).join("")
+    : `<p class="vacio">Aún no hay pedidos.</p>`;
 }
 
 $("#exportarCot").addEventListener("click", () =>
@@ -387,12 +437,12 @@ function pintarConfig() {
   $("#empEmail").value = e.email || "";
   $("#empDireccion").value = e.direccion || "";
   $("#empDescripcion").value = e.descripcion || "";
-  $("#waNumero").value = w.numero || "";
-  $("#waMostrar").value = w.mostrar || "";
-  $("#waOriginal").value = w.numeroOriginal || "";
+  $("#waUnico").value = w.numeroOriginal || String(w.numero || "").replace(/^51/, "");
 }
 
 $("#guardarEmpresa").addEventListener("click", async () => {
+  const soloDigitos = $("#waUnico").value.replace(/\D/g, "");
+  const numero = soloDigitos.startsWith("51") ? soloDigitos : "51" + soloDigitos.replace(/^0/, "");
   await postJSON("/api/config", {
     empresa: {
       nombre: $("#empNombre").value, slogan: $("#empSlogan").value,
@@ -401,12 +451,12 @@ $("#guardarEmpresa").addEventListener("click", async () => {
       descripcion: $("#empDescripcion").value,
     },
     whatsapp: {
-      numero: $("#waNumero").value.replace(/\D/g, ""),
-      mostrar: $("#waMostrar").value,
-      numeroOriginal: $("#waOriginal").value,
+      numero,
+      mostrar: soloDigitos.replace(/^51/, "").replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3"),
+      numeroOriginal: soloDigitos.replace(/^51/, ""),
     },
   });
-  toast("Configuración guardada.");
+  toast("Datos guardados correctamente.");
 });
 
 /* ---------- Seguridad ---------- */

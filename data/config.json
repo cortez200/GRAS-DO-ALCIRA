@@ -88,6 +88,29 @@
       "texto": "Planchas de gras natural americano y esquejes por saco para jardines, viviendas, parques, condominios y campos deportivos. Vendido por metro cuadrado, con sembrado y transporte incluidos como servicios.",
       "imagen": "images/hero/hero-cesped-natural.webp"
     },
+    "anuncio": "Asesoría gratis y cotización el mismo día · Entrega en Trujillo y alrededores",
+    "faq": [
+      {
+        "pregunta": "¿Cuánto cuesta el gras natural americano?",
+        "respuesta": "La plancha de gras americano cuesta S/ 8.00 por m² y el saco de esqueje S/ 15.00 (rinde aprox. 20 m²). El precio final, incluido el transporte, se confirma por WhatsApp según tu cantidad y ubicación."
+      },
+      {
+        "pregunta": "¿Cuál es la diferencia entre plancha y esqueje?",
+        "respuesta": "La plancha es gras ya crecido y listo para colocar, ideal si quieres un área verde de inmediato. El esqueje es material vegetal vivo para sembrar y esperar su crecimiento; es la opción más económica."
+      },
+      {
+        "pregunta": "¿La instalación o sembrado está incluido?",
+        "respuesta": "La plancha se entrega lista para colocar. El sembrado de esqueje es un servicio aparte desde S/ 3.00 por m² e incluye la semilla en esqueje; el monto final se confirma según la cantidad y el lugar."
+      },
+      {
+        "pregunta": "¿Hacen envíos y a qué zonas?",
+        "respuesta": "Sí. Transportamos tu pedido en Trujillo y alrededores. El costo del transporte depende de la cantidad (m² o sacos) y de la distancia, y te lo confirmamos por WhatsApp."
+      },
+      {
+        "pregunta": "¿Cuánto tarda en crecer el esqueje?",
+        "respuesta": "Depende del riego, la luz solar y la temporada. Con riego constante las primeras semanas la raíz se establece y el gras empieza a cubrir el terreno; te damos recomendaciones de cuidado al entregar."
+      }
+    ],
     "proyectos": [
       {
         "titulo": "Viviendas",
@@ -115,6 +138,23 @@
         "titulo": "Mantenimiento",
         "texto": "Corte periódico, luz solar directa y cuidados según la temporada.",
         "imagen": "images/care/mantenimiento-cesped.webp"
+      }
+    ],
+    "testimonios": [
+      {
+        "nombre": "Cliente en Trujillo",
+        "ubicacion": "Jardín de vivienda",
+        "texto": "Muy buen gras americano, llegó verde y bien cortado. El transporte fue puntual y me lo dejaron listo para instalar."
+      },
+      {
+        "nombre": "Cliente en La Esperanza",
+        "ubicacion": "Área verde de 80 m²",
+        "texto": "Pedí por WhatsApp y me respondieron el mismo día. Buen precio por metro cuadrado y el servicio de sembrado muy rápido."
+      },
+      {
+        "nombre": "Cliente en Trujillo",
+        "ubicacion": "Parque residencial",
+        "texto": "Compramos los sacos de esqueje para el parque del conjunto. Buena calidad y asesoría constante durante el crecimiento."
       }
     ]
   },

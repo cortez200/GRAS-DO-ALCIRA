@@ -104,8 +104,7 @@ function renderProductos() {
           <span class="producto__subtotal" data-sub="${p.id}">${esPlancha ? money(p.precio * 100) : money(p.precio)}</span>
         </div>
         <div class="producto__acciones">
-          <button class="btn btn--primario" data-cotizar="${p.id}">Cotizar</button>
-          <button class="btn btn--ghost" data-detalles="${p.id}">Ver detalles</button>
+          <button class="btn btn--primario" data-pedir="${p.id}">Cotizar por WhatsApp</button>
         </div>`
       : `<p class="producto__agotado">Producto temporalmente no disponible</p>`;
 
@@ -135,8 +134,8 @@ function renderProductos() {
   cont.querySelectorAll("[data-cant]").forEach((input) => {
     input.addEventListener("input", () => actualizarSubtotal(input.dataset.cant));
   });
-  cont.querySelectorAll("[data-cotizar]").forEach((btn) => {
-    btn.addEventListener("click", () => cotizarDesdeProducto(btn.dataset.cotizar));
+  cont.querySelectorAll("[data-pedir]").forEach((btn) => {
+    btn.addEventListener("click", () => pedirPorWhatsApp(btn.dataset.pedir));
   });
   cont.querySelectorAll("[data-detalles]").forEach((btn) => {
     btn.addEventListener("click", () => abrirModal(btn.dataset.detalles));
@@ -173,6 +172,41 @@ function cotizarDesdeProducto(id) {
     calcularEsqueje();
   }
   $("#presupuesto").scrollIntoView({ behavior: "smooth" });
+}
+
+/* Pedido directo: un clic y el chat de WhatsApp llega con el mensaje armado */
+function pedirPorWhatsApp(id) {
+  const p = CONFIG.productos.find((x) => x.id === id);
+  if (!p) return;
+  const cant = Math.max(1, Number(document.querySelector(`[data-cant="${id}"]`)?.value) || 1);
+  const unit = p.precio;
+  const subtotal = unit * cant;
+
+  const lineas = [
+    "Hola, Gras Doña Alcira. Quiero hacer un pedido desde la web.",
+    "",
+    `Producto: ${p.nombre} (${p.presentacion}).`,
+  ];
+  if (p.unidad === "m²") {
+    lineas.push(`Cantidad: ${cant} m².`);
+  } else {
+    const rend = p.rendimiento || 20;
+    lineas.push(`Cantidad: ${cant} saco${cant > 1 ? "s" : ""} (cubre aprox. ${cant * rend} m²).`);
+  }
+  lineas.push(
+    `Precio unitario: ${money(unit)} / ${p.unidad}.`,
+    `Subtotal: ${money(subtotal)}.`,
+    "",
+    "¿Me confirmas disponibilidad, transporte y precio final?"
+  );
+  const mensaje = lineas.join("\n");
+
+  guardarRegistro("/api/cotizaciones", {
+    tipo: p.unidad === "m²" ? "gras americano" : "esqueje",
+    datos: { producto: p.nombre, cantidad: cant, unidad: p.unidad, subtotal, origen: "boton-directo" },
+    resumen: mensaje.split("\n").slice(0, 6).join(" | "),
+  });
+  abrirWa(mensaje);
 }
 
 function abrirModal(id) {
@@ -263,6 +297,89 @@ function renderCuidados() {
   ).join("");
 }
 
+function renderTestimonios() {
+  const items = (CONFIG.informacion && CONFIG.informacion.testimonios) || [];
+  const cont = $("#listaTestimonios");
+  if (!cont) return;
+  if (!items.length) {
+    cont.closest(".seccion").hidden = true;
+    return;
+  }
+  cont.innerHTML = items.map(
+    (t) => `
+    <figure class="testimonio">
+      <div class="testimonio__estrellas" aria-label="5 de 5 estrellas">★★★★★</div>
+      <blockquote>${escaparHtml(t.texto)}</blockquote>
+      <figcaption><strong>${escaparHtml(t.nombre)}</strong><span>${escaparHtml(t.ubicacion || "")}</span></figcaption>
+    </figure>`
+  ).join("");
+}
+
+const FAQ_POR_DEFECTO = [
+  {
+    pregunta: "¿Cuánto cuesta el gras natural americano?",
+    respuesta: "La plancha de gras americano cuesta S/ 8.00 por m² y el saco de esqueje S/ 15.00 (rinde aprox. 20 m²). El precio final, incluido el transporte, se confirma por WhatsApp según tu cantidad y ubicación.",
+  },
+  {
+    pregunta: "¿Cuál es la diferencia entre plancha y esqueje?",
+    respuesta: "La plancha es gras ya crecido y listo para colocar, ideal si quieres un área verde de inmediato. El esqueje es material vegetal vivo para sembrar y esperar su crecimiento; es la opción más económica.",
+  },
+  {
+    pregunta: "¿La instalación o sembrado está incluido?",
+    respuesta: "La plancha se entrega lista para colocar. El sembrado de esqueje es un servicio aparte desde S/ 3.00 por m² e incluye la semilla en esqueje; el monto final se confirma según la cantidad y el lugar.",
+  },
+  {
+    pregunta: "¿Hacen envíos y a qué zonas?",
+    respuesta: "Sí. Transportamos tu pedido en Trujillo y alrededores. El costo del transporte depende de la cantidad (m² o sacos) y de la distancia, y te lo confirmamos por WhatsApp.",
+  },
+  {
+    pregunta: "¿Cuánto tarda en crecer el esqueje?",
+    respuesta: "Depende del riego, la luz solar y la temporada. Con riego constante las primeras semanas la raíz se establece y el gras empieza a cubrir el terreno; te damos recomendaciones de cuidado al entregar.",
+  },
+];
+
+function renderAnuncio() {
+  const info = (CONFIG.informacion && CONFIG.informacion) || {};
+  const texto = info.anuncio || "Asesoría gratis y cotización el mismo día · Entrega en Trujillo y alrededores";
+  const el = $("#anuncioTexto");
+  if (el) el.textContent = texto;
+  const wa = waLink("Hola, Gras Doña Alcira. Quiero aprovechar la asesoría gratis y cotizar gras natural.");
+  if ($("#anuncioWa")) $("#anuncioWa").href = wa;
+  if ($("#barraWa")) $("#barraWa").href = wa;
+}
+
+function renderFaq() {
+  const cont = $("#listaFaq");
+  if (!cont) return;
+  const items = (CONFIG.informacion && CONFIG.informacion.faq) || FAQ_POR_DEFECTO;
+  cont.innerHTML = items.map(
+    (f) => `
+    <details class="faq__item">
+      <summary>${escaparHtml(f.pregunta)}</summary>
+      <p>${escaparHtml(f.respuesta)}</p>
+    </details>`
+  ).join("");
+  renderSeoFaq(items);
+}
+
+function renderSeoFaq(items) {
+  const prev = document.getElementById("seoFaq");
+  if (prev) prev.remove();
+  const script = document.createElement("script");
+  script.type = "application/ld+json";
+  script.id = "seoFaq";
+  script.textContent = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((f) => ({
+      "@type": "Question",
+      name: f.pregunta,
+      acceptedAnswer: { "@type": "Answer", text: f.respuesta },
+    })),
+  });
+  document.head.appendChild(script);
+}
+
 function renderHero() {
   const h = (CONFIG.informacion && CONFIG.informacion.hero) || {};
   if (h.etiqueta) $("#heroEtq").textContent = h.etiqueta;
@@ -281,8 +398,8 @@ function renderContacto() {
   const wa = waLink("Hola, Gras Doña Alcira. Estoy interesado en realizar un pedido.");
   $("#headerWa").href = wa;
   $("#waFloat").href = wa;
-  $("#footerWa").href = wa;
   $("#contactoWa").href = wa;
+  if ($("#heroWa")) $("#heroWa").href = wa;
   $("#contactoWa").textContent = w.mostrar || w.numero;
   $("#contactoCiudad").textContent = e.ciudad;
   $("#contactoHorario").textContent = e.horario;
@@ -528,7 +645,7 @@ function initFormulario() {
 
 /* ---------- Enlaces directos de WhatsApp (copian la imagen de la web) ---------- */
 function initEnlacesWa() {
-  ["waFloat", "headerWa", "footerWa", "contactoWa"].forEach((id) => {
+  ["waFloat", "headerWa", "footerWa", "contactoWa", "anuncioWa", "barraWa"].forEach((id) => {
     const el = document.getElementById(id);
     if (!el) return;
     el.addEventListener("click", () => {
@@ -570,7 +687,10 @@ async function init() {
   renderServicios();
   renderProyectos();
   renderCuidados();
+  renderTestimonios();
   renderHero();
+  renderAnuncio();
+  renderFaq();
   renderContacto();
   initEnlacesWa();
   initCotizador();
